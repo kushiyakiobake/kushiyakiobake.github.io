@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MBTI 主力戦車診断</title>
+<meta name="claude:search" content="12問に答えると16タイプの主力戦車のどれかがわかる、MBTIのパロディ性格診断です。Main Battle Tank Indicatorの名で、戦車診断クイズとして遊べます。">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d9d8c4;--card:#eeeddf;--ink:#23281c;--sub:#545a45;--olive:#4d5c2f;--on:#fff;--mark:#b4461f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#181b13;--card:#24291c;--ink:#e8e8d6;--sub:#b0b59b;--olive:#a9bd6c;--on:#181b13;--mark:#ee8558}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#181b13;--card:#24291c;--ink:#e8e8d6;--sub:#b0b59b;--olive:#a9bd6c;--on:#181b13;--mark:#ee8558}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:2rem 1rem}
+h1,h2,.code{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.35;margin:0 0 .6rem}
+h1{font-size:clamp(2rem,9vw,3rem)}
+h2{font-size:1.35rem}
+.sub{color:var(--sub)}
+.card{background:var(--card);border-top:6px solid var(--olive);padding:1.4rem;margin-top:1.2rem}
+button{font:inherit;cursor:pointer;width:100%;text-align:left;margin-top:.8rem;padding:.9rem 1rem;background:transparent;color:var(--ink);border:2px solid var(--olive);border-radius:4px}
+button:hover,button:focus-visible{background:var(--olive);color:var(--on)}
+.primary{background:var(--olive);color:var(--on);text-align:center}
+.back{border:0;width:auto;color:var(--sub);text-decoration:underline}
+.track{display:flex;gap:3px}
+.track i{flex:1;height:10px;border-radius:3px;background:var(--sub);opacity:.25}
+.track i.on{background:var(--mark);opacity:1}
+.code{font-size:3rem;color:var(--mark);letter-spacing:.08em}
+.axis{display:flex;justify-content:space-between;font-size:.85rem;margin-top:.8rem}
+.bar{height:10px;background:var(--mark);display:flex}
+.bar span{background:var(--olive)}
+figure{margin:1rem 0 0}
+.frame{aspect-ratio:3/2;border:2px dashed var(--olive);display:grid;place-items:center;text-align:center;padding:.5rem;box-sizing:border-box;color:var(--sub);overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:contain;min-height:0}
+.frame.filled{border:0;padding:0;display:block}
+figcaption{font-size:.75rem;color:var(--sub);overflow-wrap:anywhere}
+figcaption a{color:inherit}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// 軸: 0=攻A/守D 1=機動M/装甲H 2=先進T/堅実R 3=連携N/単独S
+const axes=[["A","攻撃","D","防御"],["M","機動","H","装甲"],["T","先進","R","堅実"],["N","連携","S","単独"]];
+// [軸, 質問, 前者の回答, 後者の回答]
+const Q=[
+[0,"休日の予定は？","自分から誘って出かける","誘いを待ちつつ自宅を固める"],
+[1,"旅行の荷造りは？","身軽が一番。足りなければ現地で買う","備えあれば憂いなし。全部持つ"],
+[2,"新しいガジェットが出たら？","発売日に試したい","評判が固まってから買う"],
+[3,"大きな仕事を任されたら？","まずチームで情報共有","まず一人で黙々と進める"],
+[0,"議論で意見が割れたら？","先に撃つ。主張は早い者勝ち","相手の弾を受けきってから返す"],
+[1,"待ち合わせに遅れそう！","全力で走る","落ち着いて連絡し、堂々と到着する"],
+[2,"道に迷ったら？","地図アプリと衛星測位を信じる","勘と看板と経験を信じる"],
+[3,"ゲームで好きな役割は？","仲間を支える司令塔","単騎で切り込む"],
+[0,"好きな言葉は？","先手必勝","専守防衛"],
+[1,"打たれ強さに自信は？","当たらなければどうということはない","何を言われても装甲で弾く"],
+[2,"仕事道具へのこだわりは？","自動化できるものは全部自動化","手動で確実にできるのが一番"],
+[3,"飲み会のあとは？","みんなで二次会へ","ひとりで静かに帰投"]];
+const T={
+AMTN:["10式戦車","日本","小柄で俊敏、情報共有の達人。チームの状況を誰より早くつかみ、走りながら正確に決める優等生です。"],
+AMTS:["ルクレール","フランス","洗練された速攻派。自動装填装置のように段取りを自分で回し、独自の美学は譲りません。"],
+AMRN:["T-80U","ソ連／ロシア","ガスタービンで突っ走る勢いの人。燃費（体力の消耗）は気にせず、仲間と一緒に飛び出します。"],
+AMRS:["レオパルト1","西ドイツ","「当たらなければいい」を地で行く身軽な実務家。余計なものは背負わず、自分の足で勝負します。"],
+AHTN:["M1A2エイブラムス","アメリカ","パワーも装備も人脈も全部盛りのリーダー。ただし燃料と食費はかさみます。"],
+AHTS:["T-14アルマータ","ロシア","構想が壮大な革新派。アイデアは最先端ですが、量産（実行）が追いつかないことも。"],
+AHRN:["レオパルト2A7","ドイツ","攻守のバランスがよい信頼の人。どこの職場でも採用される、頼れる定番です。"],
+AHRS:["T-90M","ロシア","実績ある土台を改良し続ける叩き上げ。多少のことでは動じず、我が道を前進します。"],
+DMTN:["K2 黒豹","韓国","姿勢を自在に変える適応力の持ち主。流行と技術に敏感で、周囲との連携も得意です。"],
+DMTS:["Strv.103","スウェーデン","砲塔なしという独創の極み。常識にとらわれず、低く構えて静かに待つ孤高の発明家です。"],
+DMRN:["90式戦車","日本","北の大地を守る堅実な仕事人。任された持ち場は、仲間と確実にやり遂げます。"],
+DMRS:["T-72","ソ連／ロシア","飾らず、数をこなせるタフな現実主義者。どんな環境でもとりあえず動けるのが強みです。"],
+DHTN:["アルタイ","トルコ","時間をかけて大器を育てる努力家。多くの協力者を得ながら、守りを固めて着実に進みます。"],
+DHTS:["メルカバ Mk.4","イスラエル","人の命と守りが最優先の独自路線。エンジンを前に置くように、常識より必要を選びます。"],
+DHRN:["チャレンジャー2","イギリス","鉄壁の守りと落ち着きの紳士淑女。どんな局面でも、仲間にお茶を淹れる余裕があります。"],
+DHRS:["チーフテン","イギリス","重厚で芯の強い守りの人。腰（エンジン）は少々重めですが、構えたら揺るぎません。"]};
+// 英語版Wikipediaの記事名（代表画像を使う）。
+// 画像を差し替えるには "File:〇〇.jpg" のようにWikimedia Commonsのファイル名を書く。
+const PHOTOS={AMTN:"Type 10 tank",AMTS:"Leclerc tank",AMRN:"T-80",AMRS:"Leopard 1",AHTN:"M1 Abrams",AHTS:"T-14 Armata",AHRN:"Leopard 2",AHRS:"T-90",DMTN:"K2 Black Panther",DMTS:"Stridsvagn 103",DMRN:"Type 90 tank",DMRS:"T-72",DHTN:"Altay (tank)",DHTS:"Merkava",DHRN:"Challenger 2",DHRS:"Chieftain (tank)"};
+async function api(host,params){
+  const r=await fetch(`https://${host}/w/api.php?`+new URLSearchParams({action:"query",format:"json",formatversion:"2",origin:"*",...params}));
+  return (await r.json()).query.pages[0];
+}
+function link(text,url){
+  if(!/^https?:/.test(url||"")) return document.createTextNode(text);
+  const a=document.createElement("a");
+  a.textContent=text;a.href=url;a.target="_blank";a.rel="noopener";
+  return a;
+}
+async function loadPhoto(code){
+  const frame=app.querySelector(".frame"), cap=app.querySelector("figcaption");
+  try{
+    let file=PHOTOS[code];
+    if(!file.startsWith("File:")){
+      const p=await api("en.wikipedia.org",{titles:file,redirects:"1",prop:"pageimages",piprop:"name",pilicense:"free"});
+      file="File:"+p.pageimage;
+    }
+    const info=(await api("commons.wikimedia.org",{titles:file,prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:"960"})).imageinfo[0];
+    const meta=info.extmetadata, val=k=>meta[k]?meta[k].value:"";
+    const license=val("LicenseShortName");
+    if(!/^(CC0|CC BY(-SA)? |Public domain)/i.test(license)) throw new Error("license");
+    const author=new DOMParser().parseFromString(val("Artist"),"text/html").body.textContent.trim();
+    if(!author && /^CC BY/i.test(license)) throw new Error("author");
+    const img=new Image();
+    img.alt=T[code][0];
+    img.onload=()=>{
+      frame.classList.add("filled");
+      frame.replaceChildren(img);
+      cap.replaceChildren(link(file.slice(5),info.descriptionurl),` ／ 作者: ${author||"不明"} ／ `,link(license,val("LicenseUrl"))," ／ Wikimedia Commons");
+    };
+    img.src=info.thumburl;
+  }catch(e){
+    frame.textContent="画像を読み込めませんでした（HTMLファイルをブラウザで開くと取得を試みます）";
+  }
+}
+const app=document.getElementById("app");
+let ans=[];
+function start(){
+  app.innerHTML=`<h1>MBTI<br>主力戦車診断</h1><p>Main Battle Tank Indicator。12の質問で、あなたを16タイプの主力戦車に分類します。</p><p class="sub">MBTIは本来まったく別の性格検査の名称です。これはお遊びのパロディで、戦車の説明もゆるめです。</p><button class="primary" id="go">診断を始める</button>`;
+  go.onclick=()=>{ans=[];ask()};
+}
+function ask(){
+  const i=ans.length;
+  if(i===Q.length) return result();
+  const [,q,a,b]=Q[i];
+  app.innerHTML=`<div class="track" role="img" aria-label="${i+1}問目 / ${Q.length}問">${Q.map((_,n)=>`<i class="${n<i?"on":""}"></i>`).join("")}</div><div class="card"><p class="sub">${i+1} / ${Q.length}</p><h2>${q}</h2><button>${a}</button><button>${b}</button></div>${i?'<button class="back">前の質問に戻る</button>':""}`;
+  app.querySelectorAll(".card button").forEach((el,n)=>el.onclick=()=>{ans.push(n);ask()});
+  const back=app.querySelector(".back");
+  if(back) back.onclick=()=>{ans.pop();ask()};
+}
+function result(){
+  const score=[0,0,0,0];
+  ans.forEach((v,i)=>{if(v===0)score[Q[i][0]]++});
+  const code=axes.map((x,k)=>score[k]>=2?x[0]:x[2]).join("");
+  const [name,country,text]=T[code];
+  const bars=axes.map((x,k)=>{const p=Math.round(score[k]/3*100);return `<div class="axis"><span>${x[1]} ${p}%</span><span>${100-p}% ${x[3]}</span></div><div class="bar"><span style="width:${p}%"></span></div>`}).join("");
+  app.innerHTML=`<p>あなたの戦車タイプは</p><div class="code">${code}</div><h1>${name}</h1><p class="sub">${country}</p><figure><div class="frame">${name}の画像</div><figcaption></figcaption></figure><div class="card"><p>${text}</p>${bars}</div><button class="primary">もう一度診断する</button>`;
+  app.querySelector("button").onclick=start;
+  scrollTo(0,0);
+  loadPhoto(code);
+}
+start();
+</script>
+</body>
+</html>
